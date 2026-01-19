@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <title>DIMENSI LAND | Marketplace Properti</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <meta name="description" content="DIMENSI LAND - Marketplace properti tanah, rumah, ruko, gudang, villa.">
-<meta name="keywords" content="jual tanah, jual rumah, properti indonesia">
 
 <style>
 *{box-sizing:border-box}
@@ -15,28 +13,16 @@ body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f4f6f8;color:#33
 a{text-decoration:none;color:#0d47a1}
 
 /* HEADER */
-.topbar{
-  background:#0d47a1;color:#fff;
-  padding:14px 20px;
-  display:flex;justify-content:space-between;align-items:center
-}
+.topbar{background:#0d47a1;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
 .topbar h1{margin:0;font-size:20px}
 .topbar input{padding:8px;border-radius:6px;border:none;width:240px}
 
-/* USER LIST */
+/* TOOLBAR */
 .toolbar{background:#fff;padding:10px 20px;display:flex;gap:10px}
-.grid{
-  padding:20px;
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
-  gap:20px
-}
-.card{
-  background:#fff;border-radius:10px;overflow:hidden;
-  cursor:pointer;
-  box-shadow:0 4px 12px rgba(0,0,0,.08);
-  transition:.2s
-}
+
+/* GRID */
+.grid{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:.2s}
 .card:hover{transform:translateY(-4px)}
 .card img{width:100%;height:180px;object-fit:cover}
 .card-body{padding:12px}
@@ -47,26 +33,13 @@ a{text-decoration:none;color:#0d47a1}
 .detail-box{background:#fff;padding:20px;border-radius:10px}
 .gallery{display:flex;gap:10px;overflow-x:auto}
 .gallery img{width:240px;height:170px;object-fit:cover;border-radius:6px}
-.wa-btn{
-  display:inline-block;margin:15px 0;
-  padding:12px 16px;background:#25d366;
-  color:#fff;border-radius:6px;font-weight:600
-}
+.wa-btn{display:inline-block;margin:15px 0;padding:12px 16px;background:#25d366;color:#fff;border-radius:6px;font-weight:600}
 
 /* ADMIN */
-.login-box,.admin-box{
-  max-width:420px;margin:40px auto;
-  background:#fff;padding:20px;border-radius:10px
-}
+.login-box,.admin-box{max-width:420px;margin:40px auto;background:#fff;padding:20px;border-radius:10px}
 .admin-area{padding:20px}
-input,select,textarea{
-  width:100%;padding:10px;margin-bottom:10px;
-  border-radius:6px;border:1px solid #ccc
-}
-button{
-  padding:10px;border:none;border-radius:6px;
-  background:#0d47a1;color:#fff;cursor:pointer
-}
+input,select,textarea{width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border:1px solid #ccc}
+button{padding:10px;border:none;border-radius:6px;background:#0d47a1;color:#fff;cursor:pointer}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px;border-bottom:1px solid #eee}
 .preview{display:flex;gap:8px;flex-wrap:wrap}
@@ -78,13 +51,11 @@ footer{text-align:center;padding:15px;color:#666;font-size:13px}
 
 <body>
 
-<!-- HEADER -->
 <div class="topbar">
   <h1>DIMENSI LAND</h1>
   <input id="search" placeholder="Cari properti...">
 </div>
 
-<!-- FILTER -->
 <div class="toolbar">
   <select id="filterType">
     <option value="">Semua Tipe</option>
@@ -97,22 +68,18 @@ footer{text-align:center;padding:15px;color:#666;font-size:13px}
   <button onclick="openAdmin()">Admin</button>
 </div>
 
-<!-- USER LIST -->
 <div id="listPage">
   <div class="grid" id="propertyList"></div>
 </div>
 
-<!-- DETAIL -->
 <div id="detailPage" class="detail hidden"></div>
 
-<!-- LOGIN -->
 <div id="loginPage" class="login-box hidden">
   <h2>Admin Login</h2>
   <input type="password" id="adminPass" placeholder="Password Admin">
   <button onclick="login()">Login</button>
 </div>
 
-<!-- ADMIN -->
 <div id="adminPage" class="admin-area hidden">
 
 <div class="admin-box">
@@ -142,7 +109,7 @@ footer{text-align:center;padding:15px;color:#666;font-size:13px}
 <h2>Daftar Properti</h2>
 <table>
 <thead>
-<tr><th>Nama</th><th>Kabupaten</th><th>Harga</th><th>Aksi</th></tr>
+<tr><th>Nama</th><th>Lokasi</th><th>Harga</th><th>Aksi</th></tr>
 </thead>
 <tbody id="adminList"></tbody>
 </table>
@@ -152,33 +119,39 @@ footer{text-align:center;padding:15px;color:#666;font-size:13px}
 
 <footer>© 2026 DIMENSI LAND</footer>
 
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
 <script>
-/* ================= DATA ================= */
-const KEY="dimensi_land_data";
+const firebaseConfig = {
+  apiKey: "AIzaSyBvP7n9Pz9bZ9u4mTz6YH4ZqQ6",
+  authDomain: "dimensi-land.firebaseapp.com",
+  projectId: "dimensi-land",
+  storageBucket: "dimensi-land.appspot.com",
+  messagingSenderId: "742198331233",
+  appId: "1:742198331233:web:9f8a2a77d77c9d9c99c999"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 let editId=null;
 let imgData=[];
 
-function data(){
-  return JSON.parse(localStorage.getItem(KEY)) || [];
-}
-function save(d){
-  localStorage.setItem(KEY, JSON.stringify(d));
-}
-
-/* ================= USER ================= */
-function renderList(){
-  const q = search.value.toLowerCase();
-  const t = filterType.value;
-
-  const list = data().filter(p =>
-    (!q || p.title.toLowerCase().includes(q)) &&
-    (!t || p.type === t)
-  );
-
+/* USER REALTIME */
+db.collection("properties").orderBy("created","desc")
+.onSnapshot(snap=>{
   propertyList.innerHTML="";
-  list.forEach(p=>{
+  snap.forEach(doc=>{
+    const p = doc.data();
+    if(
+      (filterType.value && p.type!==filterType.value) ||
+      (search.value && !p.title.toLowerCase().includes(search.value.toLowerCase()))
+    ) return;
+
     propertyList.innerHTML += `
-    <div class="card" onclick="openDetail('${p.id}')">
+    <div class="card" onclick="openDetail('${doc.id}')">
       <img src="${p.images[0]}">
       <div class="card-body">
         <h3>${p.title}</h3>
@@ -187,138 +160,124 @@ function renderList(){
       </div>
     </div>`;
   });
-}
+});
 
-function openDetail(id){
-  const p = data().find(x=>x.id===id);
+/* DETAIL */
+async function openDetail(id){
+  const doc = await db.collection("properties").doc(id).get();
+  const p = doc.data();
 
   listPage.classList.add("hidden");
   detailPage.classList.remove("hidden");
 
   const waText = encodeURIComponent(
-    `Halo DIMENSI LAND,%0A`+
-    `Saya tertarik dengan:%0A`+
-    `${p.title}%0A`+
-    `Lokasi: ${p.location}%0A`+
-    `Harga: Rp ${p.price.toLocaleString()}`
+    `Halo DIMENSI LAND\nSaya tertarik:\n${p.title}\nLokasi: ${p.location}\nHarga: Rp ${p.price.toLocaleString()}`
   );
 
   detailPage.innerHTML = `
   <div class="detail-box">
     <button onclick="back()">← Kembali</button>
-
-    <div class="gallery">
-      ${p.images.map(i=>`<img src="${i}">`).join("")}
-    </div>
-
+    <div class="gallery">${p.images.map(i=>`<img src="${i}">`).join("")}</div>
     <h2>${p.title}</h2>
     <p>${p.type} • ${p.location}</p>
     <p><b>Rp ${p.price.toLocaleString()}</b></p>
-
-    ${p.youtube ? `<p><a href="${p.youtube}" target="_blank">▶️ Video YouTube</a></p>` : ""}
-
-    <a class="wa-btn"
-       href="https://wa.me/6287737447313?text=${waText}"
-       target="_blank">
-       WhatsApp
-    </a>
-
-    <p>${p.desc || ""}</p>
+    <a class="wa-btn" target="_blank"
+       href="https://wa.me/6287737447313?text=${waText}">WhatsApp</a>
+    <p>${p.desc||""}</p>
   </div>`;
 }
 
-/* ================= ADMIN ================= */
+function back(){
+  detailPage.classList.add("hidden");
+  listPage.classList.remove("hidden");
+}
+
+/* ADMIN */
 function openAdmin(){
   listPage.classList.add("hidden");
   loginPage.classList.remove("hidden");
 }
 
 function login(){
-  if(adminPass.value === "111199"){
+  if(adminPass.value==="111199"){
     loginPage.classList.add("hidden");
     adminPage.classList.remove("hidden");
     renderAdmin();
-  } else {
-    alert("Password salah");
-  }
+  }else alert("Password salah");
 }
 
-images.onchange = () => {
-  imgData = [];
-  preview.innerHTML = "";
-  [...images.files].forEach(file=>{
-    const r = new FileReader();
-    r.onload = e => {
+images.onchange=()=>{
+  imgData=[];
+  preview.innerHTML="";
+  [...images.files].forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{
       imgData.push(e.target.result);
-      preview.innerHTML += `<img src="${e.target.result}">`;
+      preview.innerHTML+=`<img src="${e.target.result}">`;
     };
-    r.readAsDataURL(file);
+    r.readAsDataURL(f);
   });
 };
 
-function saveProperty(){
-  const kab = kabupaten.value.trim();
-  if(kab === ""){
-    alert("Kabupaten / alamat wajib diisi");
-    return;
-  }
+async function saveProperty(){
+  if(!kabupaten.value.trim()){alert("Alamat wajib");return;}
 
-  const d = data();
-
-  const p = {
-    id: editId || Date.now().toString(),
-    title: title.value.trim(),
-    type: type.value,
-    location: kab,
-    price: Number(price.value),
-    youtube: youtube.value.trim(),
-    desc: desc.value.trim(),
-    images: imgData.length
-      ? imgData
-      : (editId ? d.find(x=>x.id===editId).images : [])
+  const p={
+    title:title.value,
+    type:type.value,
+    location:kabupaten.value,
+    price:Number(price.value),
+    youtube:youtube.value,
+    desc:desc.value,
+    images:imgData,
+    created:firebase.firestore.FieldValue.serverTimestamp()
   };
 
-  save([...d.filter(x=>x.id!==p.id), p]);
+  if(editId){
+    await db.collection("properties").doc(editId).update(p);
+  }else{
+    await db.collection("properties").add(p);
+  }
   resetAdmin();
-  renderAdmin();
-  renderList();
 }
 
 function renderAdmin(){
-  adminList.innerHTML="";
-  data().forEach(p=>{
-    adminList.innerHTML += `
-    <tr>
-      <td>${p.title}</td>
-      <td>${p.location}</td>
-      <td>Rp ${p.price.toLocaleString()}</td>
-      <td>
-        <button onclick="edit('${p.id}')">Edit</button>
-        <button onclick="del('${p.id}')">Hapus</button>
-      </td>
-    </tr>`;
+  db.collection("properties").orderBy("created","desc")
+  .onSnapshot(snap=>{
+    adminList.innerHTML="";
+    snap.forEach(doc=>{
+      const p=doc.data();
+      adminList.innerHTML+=`
+      <tr>
+        <td>${p.title}</td>
+        <td>${p.location}</td>
+        <td>Rp ${p.price.toLocaleString()}</td>
+        <td>
+          <button onclick="edit('${doc.id}')">Edit</button>
+          <button onclick="del('${doc.id}')">Hapus</button>
+        </td>
+      </tr>`;
+    });
   });
 }
 
-function edit(id){
-  const p = data().find(x=>x.id===id);
-  editId = id;
+async function edit(id){
+  const doc=await db.collection("properties").doc(id).get();
+  const p=doc.data();
+  editId=id;
 
-  title.value = p.title;
-  type.value = p.type;
-  kabupaten.value = p.location;
-  price.value = p.price;
-  youtube.value = p.youtube || "";
-  desc.value = p.desc || "";
-
-  imgData = [...p.images];
-  preview.innerHTML = imgData.map(i=>`<img src="${i}">`).join("");
+  title.value=p.title;
+  type.value=p.type;
+  kabupaten.value=p.location;
+  price.value=p.price;
+  youtube.value=p.youtube||"";
+  desc.value=p.desc||"";
+  imgData=[...p.images];
+  preview.innerHTML=imgData.map(i=>`<img src="${i}">`).join("");
 }
 
-function del(id){
-  save(data().filter(x=>x.id!==id));
-  renderAdmin();
-  renderList();
+async function del(id){
+  await db.collection("properties").doc(id).delete();
 }
 
 function resetAdmin(){
@@ -332,14 +291,9 @@ function resetAdmin(){
   preview.innerHTML="";
 }
 
-function back(){
-  detailPage.classList.add("hidden");
-  listPage.classList.remove("hidden");
-}
-
-search.oninput = filterType.onchange = renderList;
-renderList();
+search.oninput=filterType.onchange=()=>{};
 </script>
 
 </body>
 </html>
+
