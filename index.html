@@ -10,41 +10,18 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f4f6f8;color:#333}
 .hidden{display:none}
-a{text-decoration:none;color:#0d47a1}
-
-/* HEADER */
 .topbar{background:#0d47a1;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
-.topbar h1{margin:0;font-size:20px}
 .topbar input{padding:8px;border-radius:6px;border:none;width:240px}
-
-/* TOOLBAR */
 .toolbar{background:#fff;padding:10px 20px;display:flex;gap:10px}
-
-/* GRID */
 .grid{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
-.card{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:.2s}
-.card:hover{transform:translateY(-4px)}
+.card{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .card img{width:100%;height:180px;object-fit:cover}
 .card-body{padding:12px}
 .price{color:#0d47a1;font-weight:600}
-
-/* DETAIL */
 .detail{padding:20px}
 .detail-box{background:#fff;padding:20px;border-radius:10px}
 .gallery{display:flex;gap:10px;overflow-x:auto}
 .gallery img{width:240px;height:170px;object-fit:cover;border-radius:6px}
-.wa-btn{display:inline-block;margin:15px 0;padding:12px 16px;background:#25d366;color:#fff;border-radius:6px;font-weight:600}
-
-/* ADMIN */
-.login-box,.admin-box{max-width:420px;margin:40px auto;background:#fff;padding:20px;border-radius:10px}
-.admin-area{padding:20px}
-input,select,textarea{width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border:1px solid #ccc}
-button{padding:10px;border:none;border-radius:6px;background:#0d47a1;color:#fff;cursor:pointer}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px;border-bottom:1px solid #eee}
-.preview{display:flex;gap:8px;flex-wrap:wrap}
-.preview img{width:70px;height:70px;object-fit:cover;border-radius:6px}
-
 footer{text-align:center;padding:15px;color:#666;font-size:13px}
 </style>
 </head>
@@ -65,7 +42,6 @@ footer{text-align:center;padding:15px;color:#666;font-size:13px}
     <option>Gudang</option>
     <option>Villa</option>
   </select>
-  <button onclick="openAdmin()">Admin</button>
 </div>
 
 <div id="listPage">
@@ -74,52 +50,8 @@ footer{text-align:center;padding:15px;color:#666;font-size:13px}
 
 <div id="detailPage" class="detail hidden"></div>
 
-<div id="loginPage" class="login-box hidden">
-  <h2>Admin Login</h2>
-  <input type="password" id="adminPass" placeholder="Password Admin">
-  <button onclick="login()">Login</button>
-</div>
-
-<div id="adminPage" class="admin-area hidden">
-
-<div class="admin-box">
-<h2>Tambah / Edit Properti</h2>
-
-<input id="title" placeholder="Nama Properti">
-<select id="type">
-  <option>Tanah</option>
-  <option>Rumah</option>
-  <option>Ruko</option>
-  <option>Gudang</option>
-  <option>Villa</option>
-</select>
-
-<input id="kabupaten" placeholder="Kabupaten / Alamat (WAJIB)">
-<input id="price" type="number" placeholder="Harga">
-<input id="youtube" placeholder="Link YouTube (opsional)">
-<textarea id="desc" placeholder="Deskripsi"></textarea>
-
-<input type="file" id="images" multiple accept="image/*">
-<div class="preview" id="preview"></div>
-
-<button onclick="saveProperty()">Simpan</button>
-</div>
-
-<div class="admin-box">
-<h2>Daftar Properti</h2>
-<table>
-<thead>
-<tr><th>Nama</th><th>Lokasi</th><th>Harga</th><th>Aksi</th></tr>
-</thead>
-<tbody id="adminList"></tbody>
-</table>
-</div>
-
-</div>
-
 <footer>© 2026 DIMENSI LAND</footer>
 
-<!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
@@ -136,21 +68,18 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-let editId=null;
-let imgData=[];
-
-/* USER REALTIME */
-db.collection("properties").orderBy("created","desc")
+db.collection("properties")
+.orderBy("createdLocal","desc")
 .onSnapshot(snap=>{
   propertyList.innerHTML="";
   snap.forEach(doc=>{
-    const p = doc.data();
+    const p=doc.data();
     if(
       (filterType.value && p.type!==filterType.value) ||
       (search.value && !p.title.toLowerCase().includes(search.value.toLowerCase()))
     ) return;
 
-    propertyList.innerHTML += `
+    propertyList.innerHTML+=`
     <div class="card" onclick="openDetail('${doc.id}')">
       <img src="${p.images[0]}">
       <div class="card-body">
@@ -162,27 +91,19 @@ db.collection("properties").orderBy("created","desc")
   });
 });
 
-/* DETAIL */
 async function openDetail(id){
-  const doc = await db.collection("properties").doc(id).get();
-  const p = doc.data();
-
+  const doc=await db.collection("properties").doc(id).get();
+  const p=doc.data();
   listPage.classList.add("hidden");
   detailPage.classList.remove("hidden");
 
-  const waText = encodeURIComponent(
-    `Halo DIMENSI LAND\nSaya tertarik:\n${p.title}\nLokasi: ${p.location}\nHarga: Rp ${p.price.toLocaleString()}`
-  );
-
-  detailPage.innerHTML = `
+  detailPage.innerHTML=`
   <div class="detail-box">
     <button onclick="back()">← Kembali</button>
     <div class="gallery">${p.images.map(i=>`<img src="${i}">`).join("")}</div>
     <h2>${p.title}</h2>
     <p>${p.type} • ${p.location}</p>
     <p><b>Rp ${p.price.toLocaleString()}</b></p>
-    <a class="wa-btn" target="_blank"
-       href="https://wa.me/6287737447313?text=${waText}">WhatsApp</a>
     <p>${p.desc||""}</p>
   </div>`;
 }
@@ -192,108 +113,8 @@ function back(){
   listPage.classList.remove("hidden");
 }
 
-/* ADMIN */
-function openAdmin(){
-  listPage.classList.add("hidden");
-  loginPage.classList.remove("hidden");
-}
-
-function login(){
-  if(adminPass.value==="111199"){
-    loginPage.classList.add("hidden");
-    adminPage.classList.remove("hidden");
-    renderAdmin();
-  }else alert("Password salah");
-}
-
-images.onchange=()=>{
-  imgData=[];
-  preview.innerHTML="";
-  [...images.files].forEach(f=>{
-    const r=new FileReader();
-    r.onload=e=>{
-      imgData.push(e.target.result);
-      preview.innerHTML+=`<img src="${e.target.result}">`;
-    };
-    r.readAsDataURL(f);
-  });
-};
-
-async function saveProperty(){
-  if(!kabupaten.value.trim()){alert("Alamat wajib");return;}
-
-  const p={
-    title:title.value,
-    type:type.value,
-    location:kabupaten.value,
-    price:Number(price.value),
-    youtube:youtube.value,
-    desc:desc.value,
-    images:imgData,
-    created:firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  if(editId){
-    await db.collection("properties").doc(editId).update(p);
-  }else{
-    await db.collection("properties").add(p);
-  }
-  resetAdmin();
-}
-
-function renderAdmin(){
-  db.collection("properties").orderBy("created","desc")
-  .onSnapshot(snap=>{
-    adminList.innerHTML="";
-    snap.forEach(doc=>{
-      const p=doc.data();
-      adminList.innerHTML+=`
-      <tr>
-        <td>${p.title}</td>
-        <td>${p.location}</td>
-        <td>Rp ${p.price.toLocaleString()}</td>
-        <td>
-          <button onclick="edit('${doc.id}')">Edit</button>
-          <button onclick="del('${doc.id}')">Hapus</button>
-        </td>
-      </tr>`;
-    });
-  });
-}
-
-async function edit(id){
-  const doc=await db.collection("properties").doc(id).get();
-  const p=doc.data();
-  editId=id;
-
-  title.value=p.title;
-  type.value=p.type;
-  kabupaten.value=p.location;
-  price.value=p.price;
-  youtube.value=p.youtube||"";
-  desc.value=p.desc||"";
-  imgData=[...p.images];
-  preview.innerHTML=imgData.map(i=>`<img src="${i}">`).join("");
-}
-
-async function del(id){
-  await db.collection("properties").doc(id).delete();
-}
-
-function resetAdmin(){
-  editId=null;
-  imgData=[];
-  title.value="";
-  kabupaten.value="";
-  price.value="";
-  youtube.value="";
-  desc.value="";
-  preview.innerHTML="";
-}
-
 search.oninput=filterType.onchange=()=>{};
 </script>
 
 </body>
 </html>
-
